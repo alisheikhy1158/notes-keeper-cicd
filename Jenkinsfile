@@ -9,10 +9,11 @@ pipeline {
     }
 
     options {
-        skipDefaultCheckout(true)
-        timeout(time: 30, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '10'))
-    }
+    skipDefaultCheckout(true)
+    disableConcurrentBuilds()
+    timeout(time: 30, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+}
 
     environment {
         REPO_URL       = 'https://github.com/alisheikhy1158/notes-keeper-cicd.git'
@@ -88,7 +89,7 @@ pipeline {
                     docker build -t $APP_IMAGE -t notes-keeper-app:latest .
 
                     # Shared network so the app can reach MySQL by container name
-                    docker network inspect $NETWORK >/dev/null 2>&1 || docker network create $NETWORK
+                    docker network create $NETWORK 2>/dev/null || true
 
                     # Remove containers left from the previous run
                     docker rm -f $APP_CONTAINER $DB_CONTAINER >/dev/null 2>&1 || true
